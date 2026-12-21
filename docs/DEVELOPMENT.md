@@ -6,7 +6,7 @@ This guide covers development workflows, best practices, and advanced topics for
 
 ### Prerequisites
 
-- Python 3.10 or later
+- Python 3.11 or later
 - pip (Python package installer)
 - Git (for version control)
 
@@ -93,8 +93,8 @@ mcp-task-manager --host 0.0.0.0 --port 9000
 # Run the example client
 python examples/example_client.py
 
-# Run the test client
-python tests/test_client.py
+# Run the end-to-end MCP tests (in-memory client, temporary database)
+python -m pytest tests/test_mcp_protocol.py -v
 ```
 
 ## Project Structure Deep Dive
@@ -111,7 +111,7 @@ mcp-task-manager/
 ├── tests/                  # Test suite
 │   ├── __init__.py
 │   ├── test_server.py      # Server unit tests
-│   └── test_client.py      # Client integration tests
+│   └── test_mcp_protocol.py # End-to-end tests over MCP
 ├── examples/               # Usage examples
 │   └── example_client.py   # Example client implementation
 ├── docs/                   # Documentation
@@ -319,9 +319,9 @@ async def test_full_workflow():
 
 ### Client Debugging
 
-1. **Use the test client:**
+1. **Use the MCP Inspector:**
    ```bash
-   python tests/test_client.py
+   mcp dev mcp_app.py:mcp
    ```
 
 2. **Add debug output:**

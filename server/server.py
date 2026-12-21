@@ -14,7 +14,7 @@ import datetime
 from typing import Dict, Any, Optional, List
 from pathlib import Path
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 from .database import get_database_manager
 from .models import StatusEnum, PriorityEnum, Project, Roadmap, Release, Task, Subtask
 from .db_utils import (
@@ -29,6 +29,14 @@ from .db_utils import (
 )
 
 
+from . import __version__
+
+SERVER_INSTRUCTIONS = (
+    "A comprehensive task management server supporting projects, roadmaps, releases, "
+    "tasks, and subtasks with hierarchical organization and progress tracking."
+)
+
+
 class TaskManagerMCPServer:
     """
     A comprehensive task management MCP server with multi-project support.
@@ -37,7 +45,8 @@ class TaskManagerMCPServer:
     in a hierarchical structure with local SQLite database storage.
     """
 
-    def __init__(self, host: str = "127.0.0.1", port: int = 8000, path: str = "/mcp"):
+    def __init__(self, host: str = "127.0.0.1", port: int = 8000, path: str = "/mcp",
+                 transport: str = "streamable-http"):
         """
         Initialize the Task Manager MCP server.
 
@@ -45,19 +54,24 @@ class TaskManagerMCPServer:
             host: Host to run the server on
             port: Port to run the server on
             path: Path for the MCP endpoint
+            transport: "streamable-http" (default) or "stdio"
         """
         self.host = host
         self.port = port
         self.path = path
+        self.transport = transport
 
         # Initialize the database
         self.db_manager = get_database_manager()
         self.db_manager.initialize_database()
 
         # Initialize the MCP server
-        self.mcp = FastMCP(
-            name="Task Manager MCP Server",
-            instructions="A comprehensive task management server supporting projects, roadmaps, releases, tasks, and subtasks with hierarchical organization and progress tracking.",
+        # MCP SDK 2: FastMCP is now MCPServer. Only the name is positional,
+        # every other argument must be passed by keyword.
+        self.mcp = MCPServer(
+            "Task Manager MCP Server",
+            instructions=SERVER_INSTRUCTIONS,
+            version=__version__,
         )
 
         # Register tools
@@ -626,13 +640,25 @@ class TaskManagerMCPServer:
 
     def run(self):
         """Run the Task Manager MCP server."""
+        if self.transport == "stdio":
+            # Nothing may be printed on stdout: it carries the MCP messages.
+            print(f"Database: {self.db_manager.database_url}", file=sys.stderr)
+            self.mcp.run(transport="stdio")
+            return
+
         print(f"Starting Task Manager MCP Server...")
         print(f"Server will be available at: http://{self.host}:{self.port}{self.path}")
         print(f"Working directory: {Path.cwd()}")
         print(f"Database: {self.db_manager.database_url}")
 
-        # Run the server with streamable-http transport
-        self.mcp.run(transport="streamable-http", mount_path=self.path)
+        # MCP SDK 2 takes the HTTP settings here. With SDK 1 the old call
+        # (mount_path only) silently ignored --host and --port.
+        self.mcp.run(
+            transport="streamable-http",
+            host=self.host,
+            port=self.port,
+            streamable_http_path=self.path,
+        )
 
 
 def main():
@@ -655,13 +681,20 @@ def main():
         default=os.environ.get("MCP_PATH", "/mcp"),
         help="Path for the MCP endpoint (default: /mcp)"
     )
+    parser.add_argument(
+        "--transport",
+        choices=["streamable-http", "stdio"],
+        default=os.environ.get("MCP_TRANSPORT", "streamable-http"),
+        help="Transport (default: streamable-http; use stdio for desktop clients)"
+    )
     args = parser.parse_args()
 
     # Create and run the server
     server = TaskManagerMCPServer(
         host=args.host,
         port=args.port,
-        path=args.path
+        path=args.path,
+        transport=args.transport,
     )
     server.run()
 

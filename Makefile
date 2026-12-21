@@ -33,7 +33,7 @@ test-verbose:
 	python -m pytest tests/ -v
 
 test-client:
-	python tests/test_client.py
+	python -m pytest tests/test_mcp_protocol.py -v
 
 # Code quality
 lint:

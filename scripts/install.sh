@@ -35,12 +35,12 @@ command_exists() {
 # Check Python version
 check_python() {
     if ! command_exists python3; then
-        print_error "Python 3 is not installed. Please install Python 3.10 or later."
+        print_error "Python 3 is not installed. Please install Python 3.11 or later."
         exit 1
     fi
     
     python_version=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
-    required_version="3.10"
+    required_version="3.11"
     
     if ! python3 -c "import sys; exit(0 if sys.version_info >= (3, 10) else 1)"; then
         print_error "Python $required_version or later is required. Found: $python_version"

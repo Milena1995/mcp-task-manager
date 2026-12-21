@@ -11,7 +11,7 @@ A comprehensive task management MCP server with hierarchical project organizatio
 - **Status Management**: Track status (not_started, in_progress, completed, on_hold, cancelled)
 - **Priority System**: Set priorities (low, medium, high, critical) for tasks and subtasks
 - **Time Tracking**: Estimated vs actual hours tracking for tasks and subtasks
-- **FastMCP Integration**: Built on the modern FastMCP framework
+- **MCP Python SDK 2**: Built on `MCPServer` (formerly FastMCP), Python 3.11+
 - **CLI Interface**: Command-line interface for easy server management
 - **Development Mode**: Built-in development server with MCP Inspector support
 
@@ -74,7 +74,7 @@ mcp-task-manager/
 │   └── db_utils.py          # Database utility functions
 ├── tests/                   # Test files
 │   ├── test_server.py       # Server tests
-│   └── test_client.py       # Client tests
+│   └── test_mcp_protocol.py # End-to-end tests over MCP (in-memory client)
 ├── examples/                # Usage examples
 │   └── example_client.py    # Example client code
 ├── docs/                    # Documentation
@@ -154,6 +154,11 @@ The server provides comprehensive tools for each entity type:
 - `MCP_HOST`: Server host (default: 127.0.0.1)
 - `MCP_PORT`: Server port (default: 8000)
 - `MCP_PATH`: MCP endpoint path (default: /mcp)
+- `MCP_TRANSPORT`: `streamable-http` (default) or `stdio`
+- `TASK_MANAGER_DATABASE_URL`: database URL (default: `sqlite:///./task_manager.db`)
+
+Note: with MCP SDK 2 the server no longer reads `MCP_*` variables by itself; they are read by
+`python -m server.server`, which passes them to `MCPServer.run()`.
 
 ### Command Line Arguments
 
@@ -163,7 +168,7 @@ mcp-task-manager --help
 
 ### Database Location
 
-The SQLite database is created as `task_manager.db` in the current working directory. You can customize the database location by modifying the `DATABASE_URL` in `server/models.py`.
+The SQLite database is created as `task_manager.db` in the current working directory. Set `TASK_MANAGER_DATABASE_URL` to use another location, e.g. `sqlite:////Users/me/tasks.db`. `mcp-task-manager --install` sets an absolute path automatically for Claude Desktop.
 
 ## MCP Client Configuration
 

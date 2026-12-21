@@ -22,6 +22,14 @@ except ImportError:
     HAS_MCP_CLIENT = False
 
 
+def data(result):
+    """Return a tool result as a dict: structured content, or the JSON text block."""
+    if result.structured_content:
+        payload = result.structured_content
+        return payload.get("result", payload)
+    return json.loads(result.content[0].text)
+
+
 class TaskManagerClientExample:
     """Example task manager MCP client that demonstrates various usage patterns."""
 
@@ -50,9 +58,9 @@ class TaskManagerClientExample:
         if not self.client:
             raise RuntimeError("Not connected to server")
         
-        info = await self.client.get_server_info()
-        print(f"Server: {info.get('name', 'Unknown')}")
-        print(f"Version: {info.get('version', 'Unknown')}")
+        info = self.client.server_info  # MCP SDK 2: a property, filled at connection
+        print(f"Server: {info.name}")
+        print(f"Version: {info.version or 'Unknown'}")
         return info
 
     async def list_available_tools(self):
@@ -60,13 +68,13 @@ class TaskManagerClientExample:
         if not self.client:
             raise RuntimeError("Not connected to server")
         
-        tools = await self.client.list_tools()
+        tools = (await self.client.list_tools()).tools
         print(f"\nAvailable tools ({len(tools)}):")
         for tool in tools:
             print(f"  • {tool.name}")
             print(f"    {tool.description}")
-            if hasattr(tool, 'parameters') and tool.parameters:
-                print(f"    Parameters: {list(tool.parameters.get('properties', {}).keys())}")
+            if tool.input_schema:
+                print(f"    Parameters: {list(tool.input_schema.get('properties', {}).keys())}")
         
         return tools
 
@@ -83,20 +91,20 @@ class TaskManagerClientExample:
             "status": "not_started"
         })
         print("Created project:")
-        print(json.dumps(result.content, indent=2))
+        print(json.dumps(data(result), indent=2))
 
-        if result.content.get("success"):
-            project_id = result.content["project"]["id"]
+        if data(result).get("success"):
+            project_id = data(result)["project"]["id"]
 
             # List projects
             result = await self.client.call_tool("list_projects")
             print("\nProject list:")
-            print(json.dumps(result.content, indent=2))
+            print(json.dumps(data(result), indent=2))
 
             # Get project details
             result = await self.client.call_tool("get_project", {"project_id": project_id})
             print(f"\nProject {project_id} details:")
-            print(json.dumps(result.content, indent=2))
+            print(json.dumps(data(result), indent=2))
 
     async def demonstrate_roadmap_management(self):
         """Demonstrate roadmap management tools."""
@@ -110,8 +118,8 @@ class TaskManagerClientExample:
             "description": "Project for roadmap demonstration"
         })
 
-        if project_result.content.get("success"):
-            project_id = project_result.content["project"]["id"]
+        if data(project_result).get("success"):
+            project_id = data(project_result)["project"]["id"]
 
             # Create a roadmap
             result = await self.client.call_tool("create_roadmap", {
@@ -120,7 +128,7 @@ class TaskManagerClientExample:
                 "description": "First quarter objectives and milestones"
             })
             print("Created roadmap:")
-            print(json.dumps(result.content, indent=2))
+            print(json.dumps(data(result), indent=2))
 
     async def demonstrate_task_workflow(self):
         """Demonstrate a complete task workflow."""
@@ -136,11 +144,11 @@ class TaskManagerClientExample:
             "description": "Complete workflow demonstration"
         })
 
-        if not project_result.content.get("success"):
+        if not data(project_result).get("success"):
             print("Failed to create project")
             return
 
-        project_id = project_result.content["project"]["id"]
+        project_id = data(project_result)["project"]["id"]
         print(f"✓ Created project {project_id}")
 
         # 2. Create roadmap
@@ -150,8 +158,8 @@ class TaskManagerClientExample:
             "description": "Demonstration roadmap"
         })
 
-        if roadmap_result.content.get("success"):
-            roadmap_id = roadmap_result.content["roadmap"]["id"]
+        if data(roadmap_result).get("success"):
+            roadmap_id = data(roadmap_result)["roadmap"]["id"]
             print(f"✓ Created roadmap {roadmap_id}")
 
             # 3. Create release
@@ -162,8 +170,8 @@ class TaskManagerClientExample:
                 "version": "1.0.0"
             })
 
-            if release_result.content.get("success"):
-                release_id = release_result.content["release"]["id"]
+            if data(release_result).get("success"):
+                release_id = data(release_result)["release"]["id"]
                 print(f"✓ Created release {release_id}")
 
                 # 4. Create task
@@ -175,8 +183,8 @@ class TaskManagerClientExample:
                     "estimated_hours": 8.0
                 })
 
-                if task_result.content.get("success"):
-                    task_id = task_result.content["task"]["id"]
+                if data(task_result).get("success"):
+                    task_id = data(task_result)["task"]["id"]
                     print(f"✓ Created task {task_id}")
 
                     # 5. Create subtasks
@@ -194,7 +202,7 @@ class TaskManagerClientExample:
                         "estimated_hours": 6.0
                     })
 
-                    if subtask1_result.content.get("success") and subtask2_result.content.get("success"):
+                    if data(subtask1_result).get("success") and data(subtask2_result).get("success"):
                         print("✓ Created subtasks")
 
                         # 6. Show progress

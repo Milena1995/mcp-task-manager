@@ -40,19 +40,23 @@ class TestTaskManagerMCPServer:
         assert server.path == "/mcp"
 
     @patch('server.server.get_database_manager')
-    @patch('server.server.FastMCP')
-    def test_tools_registration(self, mock_fastmcp, mock_db_manager):
+    @patch('server.server.MCPServer')
+    def test_tools_registration(self, mock_mcpserver, mock_db_manager):
         """Test that tools are registered correctly."""
+        from server import __version__
+        from server.server import SERVER_INSTRUCTIONS
+
         mock_db_manager.return_value.initialize_database.return_value = None
         mock_mcp_instance = MagicMock()
-        mock_fastmcp.return_value = mock_mcp_instance
+        mock_mcpserver.return_value = mock_mcp_instance
 
         server = TaskManagerMCPServer()
 
-        # Verify FastMCP was called with correct parameters
-        mock_fastmcp.assert_called_once_with(
-            name="Task Manager MCP Server",
-            instructions="A comprehensive task management server supporting projects, roadmaps, releases, tasks, and subtasks with hierarchical organization and progress tracking."
+        # MCP SDK 2: name positional, everything else by keyword
+        mock_mcpserver.assert_called_once_with(
+            "Task Manager MCP Server",
+            instructions=SERVER_INSTRUCTIONS,
+            version=__version__,
         )
 
         # Verify that tool decorator was called (tools were registered)
@@ -72,7 +76,7 @@ class TestServerTools:
     """Test cases for server tools."""
 
     @patch('server.server.get_database_manager')
-    def setup_method(self, mock_db_manager):
+    def setup_method(self, method, mock_db_manager):
         """Set up test fixtures."""
         mock_db_manager.return_value.initialize_database.return_value = None
         self.server = TaskManagerMCPServer()

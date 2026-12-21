@@ -24,7 +24,7 @@ def read_requirements():
         with open(req_path, "r", encoding="utf-8") as f:
             return [line.strip() for line in f if line.strip() and not line.startswith("#")]
     return [
-        "mcp[cli]>=1.9.1",
+        "mcp[cli]>=2.4,<3",
         "sqlalchemy>=2.0.0",
         "pydantic>=2.0.0",
         "python-dateutil>=2.8.0",
@@ -70,12 +70,12 @@ setup(
         "Intended Audience :: Developers",
         "License :: OSI Approved :: MIT License",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
     ],
-    python_requires=">=3.10",
+    python_requires=">=3.11",
     keywords="mcp model-context-protocol ai assistant task-manager roadmap project-management sqlite",
 )

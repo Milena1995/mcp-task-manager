@@ -1,5 +1,8 @@
 # Core dependencies
-mcp[cli]>=1.9.1
+mcp[cli]>=2.4,<3
+sqlalchemy>=2.0
+pydantic>=2.12
+python-dateutil>=2.8
 
 # Optional dependencies for development
 # Uncomment these if you want to install dev dependencies via requirements.txt

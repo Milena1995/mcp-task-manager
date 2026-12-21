@@ -11,6 +11,7 @@ This module defines SQLAlchemy models for the hierarchical task management syste
 All models use SQLite as the local database backend.
 """
 
+import os
 from datetime import datetime
 from enum import Enum
 from typing import List, Optional
@@ -196,7 +197,9 @@ class Subtask(Base):
 
 
 # Database configuration for SQLite (local database)
-DATABASE_URL = "sqlite:///./task_manager.db"
+# Override with TASK_MANAGER_DATABASE_URL, e.g. sqlite:////Users/me/tasks.db
+# (useful when a desktop client starts the server from another folder).
+DATABASE_URL = os.environ.get("TASK_MANAGER_DATABASE_URL", "sqlite:///./task_manager.db")
 
 def create_database_engine():
     """

@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-task-manager"
-version = "0.1.0"
+version = "0.2.0"
 description = "A comprehensive task manager MCP server with roadmaps, releases, tasks, and subtasks"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [
     {name = "Milena1995"}
@@ -18,16 +18,16 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "mcp[cli]>=1.9.1",
+    "mcp[cli]>=2.4,<3",
     "sqlalchemy>=2.0.0",
-    "pydantic>=2.0.0",
+    "pydantic>=2.12",
     "python-dateutil>=2.8.0",
     "typing-extensions>=4.0.0",
 ]
@@ -91,7 +91,7 @@ line_length = 88
 known_first_party = ["server"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

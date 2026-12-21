@@ -253,7 +253,7 @@ make build
 
 ### Server Won't Start
 
-- Check Python version (3.10+ required)
+- Check Python version (3.11+ required)
 - Verify dependencies are installed
 - Check for port conflicts
 
@@ -278,7 +278,7 @@ make build
 ## Resources
 
 - [MCP Documentation](https://modelcontextprotocol.io/)
-- [FastMCP Documentation](https://github.com/jlowin/fastmcp)
+- [MCP Python SDK documentation](https://py.sdk.modelcontextprotocol.io/)
 - [SQLAlchemy Documentation](https://docs.sqlalchemy.org/)
 - [pytest Documentation](https://docs.pytest.org/)
 

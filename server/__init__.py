@@ -5,7 +5,7 @@ A comprehensive task management MCP server with hierarchical project organizatio
 Manage projects, roadmaps, releases, tasks, and subtasks with local SQLite database storage.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __author__ = "Milena1995"
 
 from .server import TaskManagerMCPServer

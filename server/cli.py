@@ -9,6 +9,7 @@ import os
 import sys
 import argparse
 import subprocess
+from pathlib import Path
 
 
 def find_mcp_command():
@@ -117,23 +118,26 @@ def main():
             print("You can install it with: pip install 'mcp[cli]'")
             sys.exit(1)
         
-        # Get the path to the server module
-        server_module = "server.server"
-        
+        # MCP SDK 2 loads the server from "file.py:object" (the old -m option is gone)
+        project_root = Path(__file__).resolve().parent.parent
+        server_spec = f"{project_root / 'mcp_app.py'}:mcp"
+
         if args.install:
-            # Install the server in Claude Desktop
+            # Install the server in Claude Desktop (stdio transport). The database
+            # path must be absolute: Claude Desktop starts the server elsewhere.
             print(f"Installing '{args.name}' in Claude Desktop...")
-            cmd = [mcp_cmd, "install", "-m", server_module, "--name", args.name]
-            
-            # Add environment variables
-            cmd.extend(["-v", f"MCP_HOST={args.host}"])
-            cmd.extend(["-v", f"MCP_PORT={args.port}"])
-            cmd.extend(["-v", f"MCP_PATH={args.path}"])
-            
+            db_path = project_root / "task_manager.db"
+            cmd = [
+                mcp_cmd, "install", server_spec,
+                "--name", args.name,
+                "--with-editable", str(project_root),
+                "-v", f"TASK_MANAGER_DATABASE_URL=sqlite:///{db_path}",
+            ]
+
         else:  # args.dev
             # Run the server in development mode with the MCP Inspector
             print("Starting server in development mode with MCP Inspector...")
-            cmd = [mcp_cmd, "dev", "-m", server_module]
+            cmd = [mcp_cmd, "dev", server_spec, "--with-editable", str(project_root)]
         
         if args.verbose:
             print(f"Running: {' '.join(cmd)}")
