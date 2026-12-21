@@ -12,7 +12,7 @@ MCP Task Manager is a comprehensive task management MCP server that provides hie
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/mcp-task-manager.git
+git clone https://github.com/Milena1995/mcp-task-manager.git
 cd mcp-task-manager
 
 # Install in development mode

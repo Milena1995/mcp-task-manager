@@ -6,8 +6,7 @@ Manage projects, roadmaps, releases, tasks, and subtasks with local SQLite datab
 """
 
 __version__ = "0.1.0"
-__author__ = "Your Name"
-__email__ = "your.email@example.com"
+__author__ = "Milena1995"
 
 from .server import TaskManagerMCPServer
 

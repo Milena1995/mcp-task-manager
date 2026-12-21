@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
-    {name = "Your Name", email = "your.email@example.com"}
+    {name = "Milena1995"}
 ]
 keywords = ["mcp", "model-context-protocol", "ai", "assistant", "task-manager", "roadmap", "project-management", "sqlite"]
 classifiers = [
@@ -51,10 +51,10 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/mcp-task-manager"
-Repository = "https://github.com/yourusername/mcp-task-manager"
-Issues = "https://github.com/yourusername/mcp-task-manager/issues"
-Documentation = "https://github.com/yourusername/mcp-task-manager#readme"
+Homepage = "https://github.com/Milena1995/mcp-task-manager"
+Repository = "https://github.com/Milena1995/mcp-task-manager"
+Issues = "https://github.com/Milena1995/mcp-task-manager/issues"
+Documentation = "https://github.com/Milena1995/mcp-task-manager#readme"
 
 [project.scripts]
 mcp-task-manager = "server.cli:main"
